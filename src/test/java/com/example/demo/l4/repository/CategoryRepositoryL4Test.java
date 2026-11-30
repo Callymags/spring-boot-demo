@@ -6,9 +6,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.TestPropertySource;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+
+//STEP 1: SETUP
+//STEP 2: TESTS FOR GET ALL CATEGORIES
+//STEP 3: TESTS FOR GET CATEGORY BY ID
 
 @DataJpaTest
 @TestPropertySource(properties = {
@@ -19,6 +24,28 @@ public class CategoryRepositoryL4Test {
 
     @Autowired
     private CategoryRepositoryL4 categoryRepositoryL4;
+
+    @Test
+    void findAll_returnsAllCategories() {
+
+        CategoryL4 category1 = new CategoryL4(null, "Travel", "Test");
+        CategoryL4 category2 = new CategoryL4(null, "Sport", "Sport Desc");
+        CategoryL4 category3 = new CategoryL4(null, "Food", "Food Desc");
+
+        categoryRepositoryL4.save(category1);
+        categoryRepositoryL4.save(category2);
+        categoryRepositoryL4.save(category3);
+
+        List<CategoryL4> result = categoryRepositoryL4.findAll();
+
+        assertEquals(3, result.size());
+        assertTrue(result.stream()
+                .anyMatch(category -> category.getCategoryName().equals("Travel")));
+        assertTrue(result.stream()
+                .anyMatch(category -> category.getCategoryName().equals("Sport")));
+        assertTrue(result.stream()
+                .anyMatch(category -> category.getCategoryName().equals("Food")));
+    }
 
     @Test
     void findById_returnsCategory_whenIdExists() {

@@ -5,10 +5,15 @@ import com.example.demo.l4.repository.CategoryRepositoryL4;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
+//STEP 1: SETUP
+//STEP 2: TESTS FOR GET ALL CATEGORIES
+//STEP 3: TESTS FOR GET CATEGORY BY ID
 
 public class CategoryServiceL4ImplTest {
 
@@ -19,6 +24,27 @@ public class CategoryServiceL4ImplTest {
     void setUp() {
         categoryRepositoryL4 = mock(CategoryRepositoryL4.class);
         categoryServiceL4 = new CategoryServiceL4Impl(categoryRepositoryL4);
+    }
+
+    @Test
+    void getAllCategories_returnsAllCategories() {
+
+        List<CategoryL4> categories = List.of(
+                new CategoryL4(1L, "Travel", "Test"),
+                new CategoryL4(2L, "Sport", "Sport Desc"),
+                new CategoryL4(3L, "Food", "Food Desc")
+        );
+
+        when(categoryRepositoryL4.findAll()).thenReturn(categories);
+
+        List<CategoryL4> result = categoryServiceL4.getAllCategories();
+
+        assertEquals(3, result.size());
+        assertEquals("Travel", result.get(0).getCategoryName());
+        assertEquals("Sport", result.get(1).getCategoryName());
+        assertEquals("Food", result.get(2).getCategoryName());
+
+        verify(categoryRepositoryL4).findAll();
     }
 
     @Test
