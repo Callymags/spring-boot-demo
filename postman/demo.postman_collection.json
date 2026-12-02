@@ -534,7 +534,7 @@
       "name": "Level4",
       "item": [
         {
-          "name": "getCategoryById Copy",
+          "name": "getCategoryById",
           "request": {
             "method": "GET",
             "header": [],
@@ -551,6 +551,59 @@
                 "l4",
                 "getCategory",
                 "{id}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "getCategories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/public/l4/getCategories",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "public",
+                "l4",
+                "getCategories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "addCategory",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"categoryName\": \"Music\",\r\n    \"categoryDesc\": \"Music Desc\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/public/l4/addCategory",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "public",
+                "l4",
+                "addCategory"
               ]
             }
           },

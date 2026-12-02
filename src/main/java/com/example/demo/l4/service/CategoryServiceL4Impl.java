@@ -31,4 +31,9 @@ public class CategoryServiceL4Impl implements CategoryServiceL4 {
     public Optional<CategoryL4> getCategoryById(Long id) {
         return categoryRepositoryL4.findById(id);
     }
+
+    @Override
+    public CategoryL4 addCategory(CategoryL4 category) {
+        return categoryRepositoryL4.save(category);
+    }
 }

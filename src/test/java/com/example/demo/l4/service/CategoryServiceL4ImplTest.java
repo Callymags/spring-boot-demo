@@ -14,6 +14,7 @@ import static org.mockito.Mockito.*;
 //STEP 1: SETUP
 //STEP 2: TESTS FOR GET ALL CATEGORIES
 //STEP 3: TESTS FOR GET CATEGORY BY ID
+//STEP 4: TESTS FOR ADD CATEGORY
 
 public class CategoryServiceL4ImplTest {
 
@@ -68,5 +69,22 @@ public class CategoryServiceL4ImplTest {
 
         assertTrue(result.isEmpty());
         verify(categoryRepositoryL4).findById(99L);
+    }
+
+    @Test
+    void addCategory_returnsSavedCategory() {
+
+        CategoryL4 category = new CategoryL4(null, "Music", "Music Desc");
+        CategoryL4 savedCategory = new CategoryL4(4L, "Music", "Music Desc");
+
+        when(categoryRepositoryL4.save(category)).thenReturn(savedCategory);
+
+        CategoryL4 result = categoryServiceL4.addCategory(category);
+
+        assertEquals(4L, result.getCategoryId());
+        assertEquals("Music", result.getCategoryName());
+        assertEquals("Music Desc", result.getCategoryDesc());
+
+        verify(categoryRepositoryL4).save(category);
     }
 }

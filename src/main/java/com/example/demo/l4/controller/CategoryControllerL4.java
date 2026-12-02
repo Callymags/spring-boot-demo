@@ -7,9 +7,7 @@ package com.example.demo.l4.controller;
 
 import com.example.demo.l4.model.CategoryL4;
 import com.example.demo.l4.service.CategoryServiceL4;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,5 +29,10 @@ public class CategoryControllerL4 {
     @GetMapping("/api/public/l4/getCategory/{id}")
     public Optional<CategoryL4> getCategory(@PathVariable Long id) {
         return categoryServiceL4.getCategoryById(id);
+    }
+
+    @PostMapping("/api/public/l4/addCategory")
+    public CategoryL4 addCategory(@RequestBody CategoryL4 category) {
+        return categoryServiceL4.addCategory(category);
     }
 }

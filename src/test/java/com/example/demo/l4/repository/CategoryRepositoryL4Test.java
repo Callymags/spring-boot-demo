@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 //STEP 1: SETUP
 //STEP 2: TESTS FOR GET ALL CATEGORIES
 //STEP 3: TESTS FOR GET CATEGORY BY ID
+//STEP 4: TESTS FOR SAVE CATEGORY
 
 @DataJpaTest
 @TestPropertySource(properties = {
@@ -72,5 +73,19 @@ public class CategoryRepositoryL4Test {
                 categoryRepositoryL4.findById(99L);
 
         assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void save_returnsSavedCategory_withGeneratedId() {
+
+        CategoryL4 category = new CategoryL4(null, "Music", "Music Desc");
+
+        CategoryL4 savedCategory = categoryRepositoryL4.saveAndFlush(category);
+
+        assertNotNull(savedCategory.getCategoryId());
+        assertEquals("Music", savedCategory.getCategoryName());
+        assertEquals("Music Desc", savedCategory.getCategoryDesc());
+
+        assertTrue(categoryRepositoryL4.existsById(savedCategory.getCategoryId()));
     }
 }

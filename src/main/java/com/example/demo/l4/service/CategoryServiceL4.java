@@ -13,4 +13,6 @@ public interface CategoryServiceL4 {
     Optional<CategoryL4> getCategoryById(Long id);
 
     List<CategoryL4> getAllCategories();
+
+    CategoryL4 addCategory(CategoryL4 category);
 }

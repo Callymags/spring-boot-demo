@@ -3,6 +3,8 @@ package com.example.demo.l4.controller;
 import com.example.demo.l4.model.CategoryL4;
 import com.example.demo.l4.service.CategoryServiceL4;
 import org.junit.jupiter.api.Test;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -14,10 +16,13 @@ import java.util.Optional;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 //STEP 1: SETUP
 //STEP 2: TESTS FOR GET ALL CATEGORIES
 //STEP 3: TESTS FOR GET CATEGORY BY ID
+//STEP 4: TESTS FOR ADD CATEGORY
 
 @WebMvcTest(CategoryControllerL4.class)
 public class CategoryControllerL4Test {
@@ -27,6 +32,9 @@ public class CategoryControllerL4Test {
 
     @MockitoBean
     private CategoryServiceL4 categoryServiceL4;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Test
     void getAllCategories_returnsAllCategories() throws Exception {
@@ -72,5 +80,23 @@ public class CategoryControllerL4Test {
         mockMvc.perform(get("/api/public/l4/getCategory/{id}", 99L))
                 .andExpect(status().isOk())
                 .andExpect(content().string("null"));
+    }
+
+    @Test
+    void addCategory_returnsSavedCategory_whenValidCategoryProvided() throws Exception {
+
+        CategoryL4 category = new CategoryL4(null, "Music", "Music Desc");
+        CategoryL4 savedCategory = new CategoryL4(4L, "Music", "Music Desc");
+
+        when(categoryServiceL4.addCategory(any(CategoryL4.class)))
+                .thenReturn(savedCategory);
+
+        mockMvc.perform(post("/api/public/l4/addCategory")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(category)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(4L))
+                .andExpect(jsonPath("$.categoryName").value("Music"))
+                .andExpect(jsonPath("$.categoryDesc").value("Music Desc"));
     }
 }
