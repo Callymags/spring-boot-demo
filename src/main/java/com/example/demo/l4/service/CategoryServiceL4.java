@@ -15,4 +15,6 @@ public interface CategoryServiceL4 {
     List<CategoryL4> getAllCategories();
 
     CategoryL4 addCategory(CategoryL4 category);
+
+    CategoryL4 updateCategory(Long id, CategoryL4 updatedCat);
 }

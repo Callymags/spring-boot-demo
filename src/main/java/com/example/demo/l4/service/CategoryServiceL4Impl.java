@@ -36,4 +36,19 @@ public class CategoryServiceL4Impl implements CategoryServiceL4 {
     public CategoryL4 addCategory(CategoryL4 category) {
         return categoryRepositoryL4.save(category);
     }
+
+    @Override
+    public CategoryL4 updateCategory(Long id, CategoryL4 updatedCat) {
+        Optional<CategoryL4> existingCategory = categoryRepositoryL4.findById(id);
+
+        if (existingCategory.isPresent()) {
+            CategoryL4 category = existingCategory.get();
+
+            category.setCategoryName(updatedCat.getCategoryName());
+            category.setCategoryDesc(updatedCat.getCategoryDesc());
+            return categoryRepositoryL4.save(category);
+        }
+
+        return null;
+    }
 }

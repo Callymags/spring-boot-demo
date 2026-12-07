@@ -4,6 +4,8 @@ package com.example.demo.l4.controller;
 // STEP 2: Inject CategoryServiceL4 using constructor injection
 // STEP 3: Create GET endpoint to retrieve all categories
 // STEP 4: Create GET endpoint to retrieve category by id
+// STEP 5: Create ADD endpoint to add category
+// STEP 6: Create PUT endpoint to update category
 
 import com.example.demo.l4.model.CategoryL4;
 import com.example.demo.l4.service.CategoryServiceL4;
@@ -34,5 +36,10 @@ public class CategoryControllerL4 {
     @PostMapping("/api/public/l4/addCategory")
     public CategoryL4 addCategory(@RequestBody CategoryL4 category) {
         return categoryServiceL4.addCategory(category);
+    }
+
+    @PutMapping("/api/public/l4/updateCategory/{id}")
+    public CategoryL4 updateCategory(@PathVariable Long id, @RequestBody CategoryL4 updatedCat){
+        return categoryServiceL4.updateCategory(id, updatedCat);
     }
 }

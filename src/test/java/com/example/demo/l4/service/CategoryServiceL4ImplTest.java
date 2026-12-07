@@ -87,4 +87,33 @@ public class CategoryServiceL4ImplTest {
 
         verify(categoryRepositoryL4).save(category);
     }
+
+    @Test
+    void updateCategory_returnsUpdatedCategory_whenIdExists() {
+        CategoryL4 existingCategory = new CategoryL4(1L, "Travel", "Travel Desc");
+        CategoryL4 updatedCat = new CategoryL4(null, "Test", "Test Desc");
+
+        when(categoryRepositoryL4.findById(1L)).thenReturn(Optional.of(existingCategory));
+        when(categoryRepositoryL4.save(existingCategory)).thenReturn(existingCategory);
+
+        CategoryL4 result = categoryServiceL4.updateCategory(1L, updatedCat);
+
+        assertEquals(1L, result.getCategoryId());
+        assertEquals("Test", result.getCategoryName());
+        assertEquals("Test Desc", result.getCategoryDesc());
+
+        verify(categoryRepositoryL4).findById(1L);
+        verify(categoryRepositoryL4).save(existingCategory);
+    }
+
+    @Test
+    void updateCategory_returnsNull_whenIdDoesNotExist() {
+        CategoryL4 updatedCat = new CategoryL4(null, "Updated Travel", "Updated Travel Desc");
+        when(categoryRepositoryL4.findById(99L)).thenReturn(Optional.empty());
+        CategoryL4 result = categoryServiceL4.updateCategory(99L, updatedCat);
+        assertNull(result);
+
+        verify(categoryRepositoryL4).findById(99L);
+        verify(categoryRepositoryL4, never()).save(any(CategoryL4.class));
+    }
 }

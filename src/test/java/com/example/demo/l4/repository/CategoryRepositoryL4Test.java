@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 //STEP 2: TESTS FOR GET ALL CATEGORIES
 //STEP 3: TESTS FOR GET CATEGORY BY ID
 //STEP 4: TESTS FOR SAVE CATEGORY
+//STEP 5: TESTS FOR UPDATE CATEGORY
 
 @DataJpaTest
 @TestPropertySource(properties = {
@@ -25,6 +27,9 @@ public class CategoryRepositoryL4Test {
 
     @Autowired
     private CategoryRepositoryL4 categoryRepositoryL4;
+
+    @Autowired
+    private TestEntityManager entityManager;
 
     @Test
     void findAll_returnsAllCategories() {
@@ -87,5 +92,25 @@ public class CategoryRepositoryL4Test {
         assertEquals("Music Desc", savedCategory.getCategoryDesc());
 
         assertTrue(categoryRepositoryL4.existsById(savedCategory.getCategoryId()));
+    }
+
+    @Test
+    void save_updatesExistingCategory_whenIdExists() {
+        CategoryL4 category = new CategoryL4(null, "Travel", "Travel Desc");
+        CategoryL4 savedCategory = categoryRepositoryL4.saveAndFlush(category);
+        Long id = savedCategory.getCategoryId();
+        savedCategory.setCategoryName("Test");
+        savedCategory.setCategoryDesc("Test Desc");
+
+        categoryRepositoryL4.saveAndFlush(savedCategory);
+        entityManager.clear();
+        Optional<CategoryL4> result = categoryRepositoryL4.findById(id);
+
+        assertTrue(result.isPresent());
+        assertEquals(id, result.get().getCategoryId());
+        assertEquals("Test", result.get().getCategoryName());
+        assertEquals("Test Desc", result.get().getCategoryDesc());
+
+        assertEquals(1, categoryRepositoryL4.count());
     }
 }

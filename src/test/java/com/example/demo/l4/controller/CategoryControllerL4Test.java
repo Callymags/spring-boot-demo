@@ -13,8 +13,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -23,6 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 //STEP 2: TESTS FOR GET ALL CATEGORIES
 //STEP 3: TESTS FOR GET CATEGORY BY ID
 //STEP 4: TESTS FOR ADD CATEGORY
+//STEP 5: TESTS FOR UPDATE CATEGORY
 
 @WebMvcTest(CategoryControllerL4.class)
 public class CategoryControllerL4Test {
@@ -98,5 +101,32 @@ public class CategoryControllerL4Test {
                 .andExpect(jsonPath("$.categoryId").value(4L))
                 .andExpect(jsonPath("$.categoryName").value("Music"))
                 .andExpect(jsonPath("$.categoryDesc").value("Music Desc"));
+    }
+
+    @Test
+    void updateCategory_returnsUpdatedCategory_whenIdExists() throws Exception {
+        CategoryL4 updatedCat = new CategoryL4(null, "Updated Travel", "Updated Travel Desc");
+        CategoryL4 savedCategory = new CategoryL4(1L, "Updated Travel", "Updated Travel Desc");
+        when(categoryServiceL4.updateCategory(eq(1L), any(CategoryL4.class))).thenReturn(savedCategory);
+
+        mockMvc.perform(put("/api/public/l4/updateCategory/{id}", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCat)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(1L))
+                .andExpect(jsonPath("$.categoryName").value("Updated Travel"))
+                .andExpect(jsonPath("$.categoryDesc").value("Updated Travel Desc"));
+    }
+
+    @Test
+    void updateCategory_returnsEmpty_whenIdDoesNotExist() throws Exception {
+        CategoryL4 updatedCat = new CategoryL4(null, "Updated Travel", "Updated Travel Desc");
+        when(categoryServiceL4.updateCategory(eq(99L), any(CategoryL4.class))).thenReturn(null);
+
+        mockMvc.perform(put("/api/public/l4/updateCategory/{id}", 99L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCat)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
     }
 }
