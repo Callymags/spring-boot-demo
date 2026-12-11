@@ -116,4 +116,72 @@ public class CategoryServiceL4ImplTest {
         verify(categoryRepositoryL4).findById(99L);
         verify(categoryRepositoryL4, never()).save(any(CategoryL4.class));
     }
+
+    @Test
+    void patchCategory_updatesName_whenNameProvided() {
+        CategoryL4 existingCategory = new CategoryL4(1L, "Travel", "Travel Desc");
+        CategoryL4 updatedCat = new CategoryL4(null, "Test", null);
+
+        when(categoryRepositoryL4.findById(1L)).thenReturn(Optional.of(existingCategory));
+        when(categoryRepositoryL4.save(existingCategory)).thenReturn(existingCategory);
+
+        CategoryL4 result = categoryServiceL4.patchCategory(1L, updatedCat);
+
+        assertEquals(1L, result.getCategoryId());
+        assertEquals("Test", result.getCategoryName());
+        assertEquals("Travel Desc", result.getCategoryDesc());
+
+        verify(categoryRepositoryL4).findById(1L);
+        verify(categoryRepositoryL4).save(existingCategory);
+    }
+
+    @Test
+    void patchCategory_updatesDesc_whenDescProvided() {
+        CategoryL4 existingCategory = new CategoryL4(1L, "Travel", "Travel Desc");
+        CategoryL4 updatedCat = new CategoryL4(null, null, "Updated Test Desc");
+
+        when(categoryRepositoryL4.findById(1L)).thenReturn(Optional.of(existingCategory));
+        when(categoryRepositoryL4.save(existingCategory)).thenReturn(existingCategory);
+
+        CategoryL4 result = categoryServiceL4.patchCategory(1L, updatedCat);
+
+        assertEquals(1L, result.getCategoryId());
+        assertEquals("Travel", result.getCategoryName());
+        assertEquals("Updated Test Desc", result.getCategoryDesc());
+
+        verify(categoryRepositoryL4).findById(1L);
+        verify(categoryRepositoryL4).save(existingCategory);
+    }
+
+    @Test
+    void patchCategory_updatesBothFields_whenBothProvided() {
+        CategoryL4 existingCategory = new CategoryL4(1L, "Travel", "Travel Desc");
+        CategoryL4 updatedCat = new CategoryL4(null, "Test", "Test Desc");
+
+        when(categoryRepositoryL4.findById(1L)).thenReturn(Optional.of(existingCategory));
+        when(categoryRepositoryL4.save(existingCategory)).thenReturn(existingCategory);
+
+        CategoryL4 result = categoryServiceL4.patchCategory(1L, updatedCat);
+
+        assertEquals(1L, result.getCategoryId());
+        assertEquals("Test", result.getCategoryName());
+        assertEquals("Test Desc", result.getCategoryDesc());
+
+        verify(categoryRepositoryL4).findById(1L);
+        verify(categoryRepositoryL4).save(existingCategory);
+    }
+
+    @Test
+    void patchCategory_returnsNull_whenIdDoesNotExist() {
+        CategoryL4 updatedCat = new CategoryL4(null, "Test", null);
+
+        when(categoryRepositoryL4.findById(99L)).thenReturn(Optional.empty());
+
+        CategoryL4 result = categoryServiceL4.patchCategory(99L, updatedCat);
+
+        assertNull(result);
+
+        verify(categoryRepositoryL4).findById(99L);
+        verify(categoryRepositoryL4, never()).save(any());
+    }
 }

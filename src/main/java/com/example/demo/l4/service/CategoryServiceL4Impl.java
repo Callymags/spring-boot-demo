@@ -1,10 +1,11 @@
 package com.example.demo.l4.service;
 
-// STEP 1: Implement CategoryServiceL4
-// STEP 2: Add @Service annotation
-// STEP 3: Inject CategoryRepositoryL4 using constructor injection
-// STEP 4: Define getAllCategories Impl
-// STEP 4: Delegate getCategoryById to the repository
+// STEP 1: Implement CategoryServiceL4, Add @Service annotation, Inject CategoryRepositoryL4 using constructor injection
+// STEP 2: Define getCategoryById Impl
+// STEP 3: Define getAllCategories Impl
+// STEP 4: Define addCategoryImpl
+// STEP 5: Define updateCategoryImpl
+// STEP 6: Define patchCategoryImpl
 
 import com.example.demo.l4.model.CategoryL4;
 import com.example.demo.l4.repository.CategoryRepositoryL4;
@@ -49,6 +50,25 @@ public class CategoryServiceL4Impl implements CategoryServiceL4 {
             return categoryRepositoryL4.save(category);
         }
 
+        return null;
+    }
+
+    @Override
+    public CategoryL4 patchCategory(Long id, CategoryL4 updatedCat) {
+        Optional<CategoryL4> existingCategory = categoryRepositoryL4.findById(id);
+
+        if (existingCategory.isPresent()) {
+            CategoryL4 category = existingCategory.get();
+
+            if (updatedCat.getCategoryName() != null) {
+                category.setCategoryName(updatedCat.getCategoryName());
+            }
+
+            if (updatedCat.getCategoryDesc() != null) {
+                category.setCategoryDesc(updatedCat.getCategoryDesc());
+            }
+            return categoryRepositoryL4.save(category);
+        }
         return null;
     }
 }

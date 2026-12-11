@@ -6,6 +6,7 @@ package com.example.demo.l4.controller;
 // STEP 4: Create GET endpoint to retrieve category by id
 // STEP 5: Create ADD endpoint to add category
 // STEP 6: Create PUT endpoint to update category
+// STEP 7: Create PATCH endpoint to partially update category
 
 import com.example.demo.l4.model.CategoryL4;
 import com.example.demo.l4.service.CategoryServiceL4;
@@ -41,5 +42,10 @@ public class CategoryControllerL4 {
     @PutMapping("/api/public/l4/updateCategory/{id}")
     public CategoryL4 updateCategory(@PathVariable Long id, @RequestBody CategoryL4 updatedCat){
         return categoryServiceL4.updateCategory(id, updatedCat);
+    }
+
+    @PatchMapping("/api/public/l4/patchCategory/{id}")
+    public CategoryL4 patchCategory(@PathVariable Long id, @RequestBody CategoryL4 updatedCat) {
+        return categoryServiceL4.patchCategory(id, updatedCat);
     }
 }

@@ -17,6 +17,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -124,6 +125,51 @@ public class CategoryControllerL4Test {
         when(categoryServiceL4.updateCategory(eq(99L), any(CategoryL4.class))).thenReturn(null);
 
         mockMvc.perform(put("/api/public/l4/updateCategory/{id}", 99L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCat)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
+    }
+
+    @Test
+    void patchCategory_updatesName_whenNameProvided() throws Exception {
+        CategoryL4 updatedCat = new CategoryL4(null, "Test", null);
+        CategoryL4 savedCategory = new CategoryL4(1L, "Test", "Travel Desc");
+
+        when(categoryServiceL4.patchCategory(eq(1L), any(CategoryL4.class))).thenReturn(savedCategory);
+
+        mockMvc.perform(patch("/api/public/l4/patchCategory/{id}", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCat)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(1L))
+                .andExpect(jsonPath("$.categoryName").value("Test"))
+                .andExpect(jsonPath("$.categoryDesc").value("Travel Desc"));
+    }
+
+    @Test
+    void patchCategory_updatesDesc_whenDescProvided() throws Exception {
+        CategoryL4 updatedCat = new CategoryL4(null, null, "Updated Test Desc");
+        CategoryL4 savedCategory = new CategoryL4(1L, "Travel", "Updated Test Desc");
+
+        when(categoryServiceL4.patchCategory(eq(1L), any(CategoryL4.class))).thenReturn(savedCategory);
+
+        mockMvc.perform(patch("/api/public/l4/patchCategory/{id}", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedCat)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.categoryId").value(1L))
+                .andExpect(jsonPath("$.categoryName").value("Travel"))
+                .andExpect(jsonPath("$.categoryDesc").value("Updated Test Desc"));
+    }
+
+    @Test
+    void patchCategory_returnsEmpty_whenIdDoesNotExist() throws Exception {
+        CategoryL4 updatedCat = new CategoryL4(null, "Test", null);
+
+        when(categoryServiceL4.patchCategory(eq(99L), any(CategoryL4.class))).thenReturn(null);
+
+        mockMvc.perform(patch("/api/public/l4/patchCategory/{id}", 99L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updatedCat)))
                 .andExpect(status().isOk())

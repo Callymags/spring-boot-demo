@@ -113,4 +113,24 @@ public class CategoryRepositoryL4Test {
 
         assertEquals(1, categoryRepositoryL4.count());
     }
+
+    @Test
+    void save_updatesNameAndRetainsDesc_whenPartiallyUpdated() {
+        CategoryL4 category = new CategoryL4(null, "Travel", "Travel Desc");
+        CategoryL4 savedCategory = categoryRepositoryL4.saveAndFlush(category);
+
+        Long id = savedCategory.getCategoryId();
+        savedCategory.setCategoryName("Test");
+
+        categoryRepositoryL4.saveAndFlush(savedCategory);
+        entityManager.clear();
+
+        Optional<CategoryL4> result = categoryRepositoryL4.findById(id);
+
+        assertTrue(result.isPresent());
+        assertEquals(id, result.get().getCategoryId());
+        assertEquals("Test", result.get().getCategoryName());
+        assertEquals("Travel Desc", result.get().getCategoryDesc());
+        assertEquals(1, categoryRepositoryL4.count());
+    }
 }
